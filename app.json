@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "MedbridgeCare Caregiver",
+    "slug": "medbridge-caregiver",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.medbridgecareltd.caregiver"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.medbridgecareltd.caregiver"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf",
+            "./assets/fonts/AtkinsonHyperlegibleNext-Medium.ttf",
+            "./assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf",
+            "./assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf",
+            "./assets/fonts/AtkinsonHyperlegibleMono-Regular.ttf",
+            "./assets/fonts/AtkinsonHyperlegibleMono-SemiBold.ttf"
+          ]
+        }
+      ],
+      "expo-splash-screen"
+    ],
+    "scheme": "medbridgecaregiver"
+  }
+}

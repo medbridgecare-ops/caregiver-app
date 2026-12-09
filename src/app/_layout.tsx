@@ -1,0 +1,62 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
+import { Slot, useRouter, useSegments } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { OfflineBanner } from '@/components';
+import { useSession } from '@/features/session/store';
+import { colors } from '@/theme';
+
+void SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }),
+  );
+  const [fontsLoaded] = useFonts({
+    'AtkinsonHyperlegibleNext-Regular': require('../../assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf'),
+    'AtkinsonHyperlegibleNext-Medium': require('../../assets/fonts/AtkinsonHyperlegibleNext-Medium.ttf'),
+    'AtkinsonHyperlegibleNext-SemiBold': require('../../assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf'),
+    'AtkinsonHyperlegibleNext-Bold': require('../../assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf'),
+    'AtkinsonHyperlegibleMono-Regular': require('../../assets/fonts/AtkinsonHyperlegibleMono-Regular.ttf'),
+    'AtkinsonHyperlegibleMono-SemiBold': require('../../assets/fonts/AtkinsonHyperlegibleMono-SemiBold.ttf'),
+  });
+  const { status, bootstrap } = useSession();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    void bootstrap();
+  }, [bootstrap]);
+
+  const ready = fontsLoaded && status !== 'loading';
+
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  // Route guard: signed-out users only see (auth); signed-in users only see (app).
+  useEffect(() => {
+    if (!ready) return;
+    const inAuth = segments[0] === '(auth)';
+    if (status === 'signedOut' && !inAuth) router.replace('/access-code');
+    if (status === 'signedIn' && inAuth) router.replace('/');
+  }, [ready, status, segments, router]);
+
+  if (!ready) return null;
+
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <StatusBar style="dark" />
+        <View style={{ flex: 1, backgroundColor: colors.paper }}>
+          <OfflineBanner />
+          <Slot />
+        </View>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}
