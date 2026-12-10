@@ -1,16 +1,18 @@
 import { create } from 'zustand';
 import { configureApi } from '@/api/client';
-import { clearSession, loadSession, saveSession } from '@/lib/secureStorage';
+import { clearSession, loadSession, saveAccessCode, saveSession } from '@/lib/secureStorage';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
 type SessionState = {
   status: Status;
   token: string | null;
+  /** Verified code, kept on the phone so the caregiver only types it once. */
   accessCode: string | null;
   bootstrap: () => Promise<void>;
+  rememberCode: (accessCode: string) => Promise<void>;
   signIn: (token: string, accessCode: string) => Promise<void>;
-  /** On a 401 or logout. The code is kept so the caregiver is not asked for it again, unless it was refused. */
+  /** On logout or a 401 the code is kept, unless the server refused it (revoked or unknown). */
   signOut: (options?: { forgetCode?: boolean }) => Promise<void>;
 };
 
@@ -19,12 +21,12 @@ export const useSession = create<SessionState>((set) => ({
   token: null,
   accessCode: null,
   bootstrap: async () => {
-    const stored = await loadSession();
-    set(
-      stored
-        ? { status: 'signedIn', token: stored.token, accessCode: stored.accessCode }
-        : { status: 'signedOut', token: null, accessCode: null },
-    );
+    const { token, accessCode } = await loadSession();
+    set({ status: token ? 'signedIn' : 'signedOut', token, accessCode });
+  },
+  rememberCode: async (accessCode) => {
+    await saveAccessCode(accessCode);
+    set({ accessCode });
   },
   signIn: async (token, accessCode) => {
     await saveSession(token, accessCode);

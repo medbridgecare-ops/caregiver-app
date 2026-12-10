@@ -24,7 +24,7 @@ export default function RootLayout() {
     'AtkinsonHyperlegibleMono-Regular': require('../../assets/fonts/AtkinsonHyperlegibleMono-Regular.ttf'),
     'AtkinsonHyperlegibleMono-SemiBold': require('../../assets/fonts/AtkinsonHyperlegibleMono-SemiBold.ttf'),
   });
-  const { status, bootstrap } = useSession();
+  const { status, accessCode, bootstrap } = useSession();
   const segments = useSegments();
   const router = useRouter();
 
@@ -42,9 +42,17 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ready) return;
     const inAuth = segments[0] === '(auth)';
-    if (status === 'signedOut' && !inAuth) router.replace('/access-code');
+    if (status === 'signedOut') {
+      // The code is asked for first; once verified and kept, only the sign-in is needed.
+      const target = accessCode ? '/login' : '/access-code';
+      const here = segments.join('/');
+      const allowed = accessCode
+        ? ['(auth)/login', '(auth)/forgot-password']
+        : ['(auth)/access-code', '(auth)/forgot-password'];
+      if (!allowed.includes(here)) router.replace(target);
+    }
     if (status === 'signedIn' && inAuth) router.replace('/');
-  }, [ready, status, segments, router]);
+  }, [ready, status, accessCode, segments, router]);
 
   if (!ready) return null;
 

@@ -1,6 +1,7 @@
 z-context-docs/ 
 CLAUDE.md
 START.md
+.env
 
 node_modules/
 .expo/
