@@ -43,3 +43,13 @@ export const me = () => api<Caregiver>('/caregiver/auth/me');
 
 export const forgotPassword = (email: string) =>
   api('/caregiver/auth/password/forgot', { method: 'POST', body: { email }, anonymous: true });
+
+/** One subscription per sign-in; sending again replaces it. The server drops it when the sign-in ends. */
+export const registerPushSubscription = (subscriptionId: string) =>
+  api<{ subscription_id: string; updated_at: string }>('/caregiver/push-subscription', {
+    method: 'PUT',
+    body: { subscription_id: subscriptionId },
+  });
+
+export const removePushSubscription = () =>
+  api('/caregiver/push-subscription', { method: 'DELETE' });

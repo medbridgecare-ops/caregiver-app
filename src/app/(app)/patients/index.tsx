@@ -5,7 +5,7 @@ import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '@/api/client';
 import { listPatients, type AssignedPatient } from '@/api/patients';
-import { Field, ScreenState, Text } from '@/components';
+import { Field, Rise, ScreenState, Text } from '@/components';
 import { ageFrom, displayName } from '@/features/patients/format';
 import { colors, radius, size, space } from '@/theme';
 
@@ -36,6 +36,7 @@ function PatientRow({ patient, onPress }: { patient: AssignedPatient; onPress: (
         paddingVertical: space.md,
         justifyContent: 'center',
         gap: 2,
+        transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
       <Text variant="itemTitle">{name}</Text>
@@ -91,8 +92,10 @@ export default function PatientsScreen() {
           data={patients}
           keyExtractor={(p) => String(p.id)}
           contentContainerStyle={{ padding: space.lg, paddingTop: 0, gap: space.sm, flexGrow: 1 }}
-          renderItem={({ item }) => (
-            <PatientRow patient={item} onPress={() => router.push(`/patients/${item.id}`)} />
+          renderItem={({ item, index }) => (
+            <Rise index={index}>
+              <PatientRow patient={item} onPress={() => router.push(`/patients/${item.id}`)} />
+            </Rise>
           )}
           onEndReached={() => {
             if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();

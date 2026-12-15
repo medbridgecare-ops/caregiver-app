@@ -1,10 +1,13 @@
 import { Stack } from 'expo-router';
 import { colors, fonts } from '@/theme';
+import { useStackAnimation } from '@/theme/motion';
 
 export default function PatientsLayout() {
+  const animation = useStackAnimation();
   return (
     <Stack
       screenOptions={{
+        animation,
         headerStyle: { backgroundColor: colors.paper },
         headerShadowVisible: false,
         headerTintColor: colors.primary,

@@ -3,7 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Linking, ScrollView, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import { getPatient, type PatientAllergy, type PatientMedication } from '@/api/patients';
-import { Button, Notice, ScreenState, StatusPill, Text } from '@/components';
+import { Button, Notice, Rise, ScreenState, StatusPill, Text } from '@/components';
 import {
   ageFrom,
   allergyCategoryLabel,
@@ -95,43 +95,47 @@ export default function PatientCardScreen() {
   return (
     <>
       <Stack.Screen options={{ title: displayName(p) }} />
-      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xxl }}>
-        <View style={{ gap: space.xs }}>
-          <Text variant="display">{displayName(p)}</Text>
-          <Text variant="secondary">
-            {ageFrom(p.date_of_birth)} years{p.gender ? ` · ${p.gender}` : ''}
-            {p.preferred_name && p.preferred_name !== p.full_legal_name
-              ? ` · ${p.full_legal_name}`
-              : ''}
-          </Text>
-        </View>
+      <ScrollView contentContainerStyle={{ padding: space.lg }}>
+        <Rise>
+          <View style={{ gap: space.xxl }}>
+            <View style={{ gap: space.xs }}>
+              <Text variant="display">{displayName(p)}</Text>
+              <Text variant="secondary">
+                {ageFrom(p.date_of_birth)} years{p.gender ? ` · ${p.gender}` : ''}
+                {p.preferred_name && p.preferred_name !== p.full_legal_name
+                  ? ` · ${p.full_legal_name}`
+                  : ''}
+              </Text>
+            </View>
 
-        {p.phone ? (
-          <Button
-            label={`Call ${p.phone}`}
-            variant="secondary"
-            onPress={() => void Linking.openURL(`tel:${p.phone}`)}
-          />
-        ) : null}
+            {p.phone ? (
+              <Button
+                label={`Call ${p.phone}`}
+                variant="secondary"
+                onPress={() => void Linking.openURL(`tel:${p.phone}`)}
+              />
+            ) : null}
 
-        <Section title="Allergies">
-          {p.allergies.length ? (
-            p.allergies.map((a) => <Allergy key={a.id} a={a} />)
-          ) : (
-            <Notice tone="neutral" title="No allergies recorded" />
-          )}
-        </Section>
+            <Section title="Allergies">
+              {p.allergies.length ? (
+                p.allergies.map((a) => <Allergy key={a.id} a={a} />)
+              ) : (
+                <Notice tone="neutral" title="No allergies recorded" />
+              )}
+            </Section>
 
-        <Section title="Prescribed medication">
-          <Text variant="secondary">
-            This is the regimen on record. It does not show what has been given.
-          </Text>
-          {p.medications.length ? (
-            p.medications.map((m) => <Medication key={m.id} m={m} />)
-          ) : (
-            <Notice tone="neutral" title="No medication recorded" />
-          )}
-        </Section>
+            <Section title="Prescribed medication">
+              <Text variant="secondary">
+                This is the regimen on record. It does not show what has been given.
+              </Text>
+              {p.medications.length ? (
+                p.medications.map((m) => <Medication key={m.id} m={m} />)
+              ) : (
+                <Notice tone="neutral" title="No medication recorded" />
+              )}
+            </Section>
+          </View>
+        </Rise>
       </ScrollView>
     </>
   );
