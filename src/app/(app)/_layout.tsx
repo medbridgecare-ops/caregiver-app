@@ -1,11 +1,42 @@
 import { Tabs } from 'expo-router';
+import { useEffect } from 'react';
+import { useWindowDimensions, type Animated } from 'react-native';
+import { startPushSync } from '@/features/notifications/push';
 import { colors, fonts } from '@/theme';
+import { motion, useReducedMotion } from '@/theme/motion';
 
 export default function AppLayout() {
+  const reducedMotion = useReducedMotion();
+  const { width } = useWindowDimensions();
+
+  // Signed-in area only: the backend ties the push subscription to this sign-in.
+  useEffect(() => startPushSync(), []);
+
+  // Full-width slide in the direction of the tapped tab (the built-in `shift` only nudges).
+  const slide = reducedMotion
+    ? ({ animation: 'none' } as const)
+    : ({
+        animation: 'shift',
+        transitionSpec: { animation: 'timing', config: { duration: motion.tabSlide } },
+        sceneStyleInterpolator: ({ current }: { current: { progress: Animated.Value } }) => ({
+          sceneStyle: {
+            transform: [
+              {
+                translateX: current.progress.interpolate({
+                  inputRange: [-1, 0, 1],
+                  outputRange: [-width, 0, width],
+                }),
+              },
+            ],
+          },
+        }),
+      } as const);
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        ...slide,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.inkMuted,
         tabBarStyle: {

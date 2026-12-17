@@ -5,3 +5,4 @@ export { OfflineBanner } from './OfflineBanner';
 export { ScreenState } from './ScreenState';
 export { StatusPill } from './StatusPill';
 export { Text } from './Text';
+export * from './Rise';

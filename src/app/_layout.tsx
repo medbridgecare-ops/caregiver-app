@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Slot, useRouter, useSegments } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { OfflineBanner } from '@/components';
 import { useSession } from '@/features/session/store';
 import { colors } from '@/theme';
+import { useReducedMotion } from '@/theme/motion';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -27,6 +28,7 @@ export default function RootLayout() {
   const { status, accessCode, bootstrap } = useSession();
   const segments = useSegments();
   const router = useRouter();
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     void bootstrap();
@@ -62,7 +64,14 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <View style={{ flex: 1, backgroundColor: colors.paper }}>
           <OfflineBanner />
-          <Slot />
+          {/* Fade, not slide, between signed-out and signed-in: the guard can switch at startup. */}
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              animation: reducedMotion ? 'none' : 'fade',
+              contentStyle: { backgroundColor: colors.paper },
+            }}
+          />
         </View>
       </QueryClientProvider>
     </SafeAreaProvider>

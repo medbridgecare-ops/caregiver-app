@@ -32,6 +32,7 @@ export function Button({ label, variant = 'primary', loading = false, disabled, 
         borderWidth: primary ? 0 : 1.5,
         borderColor: colors.primary,
         opacity: inactive ? 0.5 : 1,
+        transform: [{ scale: pressed ? 0.98 : 1 }],
       })}
     >
       {loading ? (
