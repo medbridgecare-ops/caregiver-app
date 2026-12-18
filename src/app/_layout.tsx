@@ -40,6 +40,11 @@ export default function RootLayout() {
     if (ready) void SplashScreen.hideAsync();
   }, [ready]);
 
+  // Cached patients and notifications belong to one caregiver; the next sign-in must not see them.
+  useEffect(() => {
+    if (status === 'signedOut') queryClient.clear();
+  }, [status, queryClient]);
+
   // Route guard: signed-out users only see (auth); signed-in users only see (app).
   useEffect(() => {
     if (!ready) return;

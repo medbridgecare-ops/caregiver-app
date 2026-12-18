@@ -2,6 +2,11 @@ import { Tabs } from 'expo-router';
 import { useEffect } from 'react';
 import { useWindowDimensions, type Animated } from 'react-native';
 import { startPushSync } from '@/features/notifications/push';
+import {
+  useRefreshNotifications,
+  useRefreshOnForeground,
+  useUnreadCount,
+} from '@/features/notifications/queries';
 import { colors, fonts } from '@/theme';
 import { motion, useReducedMotion } from '@/theme/motion';
 
@@ -10,7 +15,10 @@ export default function AppLayout() {
   const { width } = useWindowDimensions();
 
   // Signed-in area only: the backend ties the push subscription to this sign-in.
-  useEffect(() => startPushSync(), []);
+  const refreshNotifications = useRefreshNotifications();
+  useEffect(() => startPushSync(refreshNotifications), [refreshNotifications]);
+  useRefreshOnForeground(refreshNotifications);
+  const unread = useUnreadCount().data ?? 0;
 
   // Full-width slide in the direction of the tapped tab (the built-in `shift` only nudges).
   const slide = reducedMotion
@@ -49,6 +57,14 @@ export default function AppLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Today' }} />
       <Tabs.Screen name="patients" options={{ title: 'Patients' }} />
+      <Tabs.Screen
+        name="notifications"
+        options={{
+          title: 'Alerts',
+          tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.critical, color: colors.white },
+        }}
+      />
       <Tabs.Screen name="account" options={{ title: 'Account' }} />
     </Tabs>
   );
