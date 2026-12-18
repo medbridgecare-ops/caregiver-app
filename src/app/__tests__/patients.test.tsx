@@ -48,6 +48,7 @@ test('shows an empty state when nobody is assigned', async () => {
 test('the card puts allergies first and labels medication as prescribed', async () => {
   jest.spyOn(patientsApi, 'getPatient').mockResolvedValue({
     ...patient,
+    assessment: null,
     allergies: [{ id: 1, substance: 'Penicillin', category: 'medication', reaction: 'Rash' }],
     medications: [
       {
@@ -64,4 +65,29 @@ test('the card puts allergies first and labels medication as prescribed', async 
   expect(await screen.findByText('Penicillin')).toBeTruthy();
   expect(screen.getByText('Prescribed medication')).toBeTruthy();
   expect(screen.getByText('Needs reminders')).toBeTruthy();
+});
+
+test('the card shows the latest assessment in plain words', async () => {
+  jest.spyOn(patientsApi, 'getPatient').mockResolvedValue({
+    ...patient,
+    allergies: [],
+    medications: [],
+    assessment: {
+      id: 3,
+      assessed_on: '2026-12-10',
+      activities: { bathing: 'partial_assistance' },
+      mobility_aids: 'Walking frame',
+      falls_past_six_months: 0,
+      weight_bearing_status: null,
+      dietary_restrictions: null,
+      cognitive_status: null,
+      behavioural_status: null,
+      sensory_impairments: null,
+    },
+  });
+  await render(wrap(<PatientCardScreen />));
+  expect(await screen.findByText('Walking frame')).toBeTruthy();
+  expect(screen.getByText('0')).toBeTruthy();
+  expect(screen.getByText('Needs some help')).toBeTruthy();
+  expect(screen.queryByText('Weight bearing')).toBeNull();
 });

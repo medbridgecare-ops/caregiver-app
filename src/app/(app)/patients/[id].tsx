@@ -4,6 +4,7 @@ import { Linking, ScrollView, View } from 'react-native';
 import { ApiError } from '@/api/client';
 import { getPatient, type PatientAllergy, type PatientMedication } from '@/api/patients';
 import { Button, Notice, Rise, ScreenState, StatusPill, Text } from '@/components';
+import { Assessment } from '@/features/patients/Assessment';
 import {
   ageFrom,
   allergyCategoryLabel,
@@ -133,6 +134,10 @@ export default function PatientCardScreen() {
               ) : (
                 <Notice tone="neutral" title="No medication recorded" />
               )}
+            </Section>
+
+            <Section title="Care needs">
+              <Assessment assessment={p.assessment} />
             </Section>
           </View>
         </Rise>

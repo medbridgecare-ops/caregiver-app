@@ -28,9 +28,42 @@ export type PatientMedication = {
   support_level: SupportLevel;
 };
 
+export type Activity =
+  | 'bathing'
+  | 'dressing'
+  | 'toileting'
+  | 'transferring'
+  | 'continence'
+  | 'feeding'
+  | 'telephone'
+  | 'shopping'
+  | 'food_preparation'
+  | 'housekeeping'
+  | 'laundry'
+  | 'transport'
+  | 'medication'
+  | 'finances';
+export type AssistanceLevel =
+  'independent' | 'needs_prompting' | 'partial_assistance' | 'total_care';
+
+export type PatientAssessment = {
+  id: number;
+  assessed_on: string;
+  activities: Partial<Record<Activity, AssistanceLevel>>;
+  mobility_aids: string | null;
+  falls_past_six_months: number | null;
+  weight_bearing_status: string | null;
+  dietary_restrictions: string | null;
+  cognitive_status: string | null;
+  behavioural_status: string | null;
+  sensory_impairments: string | null;
+};
+
 export type PatientCard = AssignedPatient & {
   allergies: PatientAllergy[];
   medications: PatientMedication[];
+  /** The newest only. */
+  assessment: PatientAssessment | null;
 };
 
 export type PageMeta = { current_page: number; last_page: number; per_page: number; total: number };
