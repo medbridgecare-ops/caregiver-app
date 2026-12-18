@@ -1,4 +1,10 @@
-import type { AllergyCategory, AssignedPatient, SupportLevel } from '@/api/patients';
+import type {
+  Activity,
+  AllergyCategory,
+  AssignedPatient,
+  AssistanceLevel,
+  SupportLevel,
+} from '@/api/patients';
 
 /** What the caregiver calls the patient: the preferred name when there is one. */
 export const displayName = (p: Pick<AssignedPatient, 'full_legal_name' | 'preferred_name'>) =>
@@ -21,4 +27,29 @@ export const allergyCategoryLabel: Record<AllergyCategory, string> = {
   medication: 'Medication',
   food: 'Food',
   environmental: 'Environmental',
+};
+
+export const levelLabel: Record<AssistanceLevel, string> = {
+  independent: 'Independent',
+  needs_prompting: 'Needs prompting',
+  partial_assistance: 'Needs some help',
+  total_care: 'Needs full care',
+};
+
+/** Display order: personal care first, then household and admin tasks. */
+export const activityLabel: Record<Activity, string> = {
+  bathing: 'Bathing',
+  dressing: 'Dressing',
+  toileting: 'Toileting',
+  transferring: 'Moving between bed or chair',
+  continence: 'Continence',
+  feeding: 'Eating',
+  medication: 'Managing medication',
+  food_preparation: 'Preparing food',
+  housekeeping: 'Housekeeping',
+  laundry: 'Laundry',
+  shopping: 'Shopping',
+  transport: 'Getting around outside',
+  telephone: 'Using the telephone',
+  finances: 'Managing money',
 };

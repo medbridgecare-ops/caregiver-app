@@ -4,14 +4,22 @@ const mockRequestPermission = jest.fn();
 const mockGetId = jest.fn();
 const mockAdd = jest.fn();
 const mockRemove = jest.fn();
+const mockNotifAdd = jest.fn();
+const mockNotifRemove = jest.fn();
 
-jest.mock('@/api/caregiver', () => ({ registerPushSubscription: (id: string) => mockRegister(id) }));
+jest.mock('@/api/caregiver', () => ({
+  registerPushSubscription: (id: string) => mockRegister(id),
+}));
 jest.mock('react-native-onesignal', () => ({
   LogLevel: { Warn: 3 },
   OneSignal: {
     Debug: { setLogLevel: jest.fn() },
     initialize: (id: string) => mockInitialize(id),
-    Notifications: { requestPermission: () => mockRequestPermission() },
+    Notifications: {
+      requestPermission: () => mockRequestPermission(),
+      addEventListener: (...a: unknown[]) => mockNotifAdd(...a),
+      removeEventListener: (...a: unknown[]) => mockNotifRemove(...a),
+    },
     User: {
       pushSubscription: {
         getIdAsync: () => mockGetId(),
@@ -22,8 +30,10 @@ jest.mock('react-native-onesignal', () => ({
   },
 }));
 
-const load = (appId?: string) => {
+const load = (appId?: string, nativeModule: object | null = {}) => {
   jest.resetModules();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  jest.spyOn(require('react-native').TurboModuleRegistry, 'get').mockReturnValue(nativeModule);
   if (appId) process.env.EXPO_PUBLIC_ONESIGNAL_APP_ID = appId;
   else delete process.env.EXPO_PUBLIC_ONESIGNAL_APP_ID;
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -31,7 +41,9 @@ const load = (appId?: string) => {
 };
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+});
 
 test('does nothing without an App ID', () => {
   const { startPushSync, pushEnabled } = load();
@@ -69,4 +81,26 @@ test('re-registers when the subscription changes', () => {
   onChange({ current: { id: 'sub-3', optedIn: false } });
   expect(mockRegister).toHaveBeenCalledTimes(1);
   expect(mockRegister).toHaveBeenCalledWith('sub-2');
+});
+
+test('reports a push that arrives in the foreground, until stopped', () => {
+  mockRequestPermission.mockResolvedValue(false);
+  const { startPushSync } = load('app-id');
+  const onReceived = jest.fn();
+  const stop = startPushSync(onReceived);
+  expect(mockNotifAdd).toHaveBeenCalledWith('foregroundWillDisplay', onReceived);
+  stop();
+  expect(mockNotifRemove).toHaveBeenCalledWith('foregroundWillDisplay', onReceived);
+});
+
+test('does not crash or load the package when the native module is missing', () => {
+  const mockPackage = jest.fn();
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  const { startPushSync } = load('app-id', null);
+  jest.doMock('react-native-onesignal', mockPackage);
+  expect(() => startPushSync()()).not.toThrow();
+  expect(warn).toHaveBeenCalled();
+  expect(mockPackage).not.toHaveBeenCalled();
+  expect(mockInitialize).not.toHaveBeenCalled();
+  warn.mockRestore();
 });
