@@ -2,6 +2,9 @@ import { Stack } from 'expo-router';
 import { colors, fonts } from '@/theme';
 import { useStackAnimation } from '@/theme/motion';
 
+// Keeps the list under a patient card opened from another tab (Today).
+export const unstable_settings = { initialRouteName: 'index' };
+
 export default function PatientsLayout() {
   const animation = useStackAnimation();
   return (

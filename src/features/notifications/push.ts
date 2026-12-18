@@ -1,17 +1,43 @@
-import { LogLevel, OneSignal } from 'react-native-onesignal';
+import { TurboModuleRegistry } from 'react-native';
+import type * as OneSignalModule from 'react-native-onesignal';
 import { registerPushSubscription } from '@/api/caregiver';
 import { env } from '@/lib/env';
 
 let initialised = false;
+let sdk: typeof OneSignalModule | null | undefined;
+
+/**
+ * The package throws on import when the native module is missing (Expo Go, or a build made before
+ * it was installed). Load it lazily so the app still runs, with push off, until it is rebuilt.
+ */
+function loadSdk() {
+  if (sdk === undefined) {
+    try {
+      // Check first: in dev, Metro reports a throwing module to the red screen instead of letting
+      // this catch see it. `get` returns null when the native module is missing; the package's
+      // own `getEnforcing` throws.
+      if (!TurboModuleRegistry.get('OneSignal')) throw new Error('OneSignal native module missing');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      sdk = require('react-native-onesignal') as typeof OneSignalModule;
+    } catch {
+      sdk = null;
+      console.warn(
+        'OneSignal native module not found: rebuild the development build to enable push.',
+      );
+    }
+  }
+  return sdk;
+}
 
 /** False when no App ID is configured; every function below is then a no-op. */
 export const pushEnabled = () => env.oneSignalAppId !== null;
 
 export function initPush() {
-  if (initialised || !env.oneSignalAppId) return;
+  const lib = loadSdk();
+  if (initialised || !env.oneSignalAppId || !lib) return;
   initialised = true;
-  if (__DEV__) OneSignal.Debug.setLogLevel(LogLevel.Warn);
-  OneSignal.initialize(env.oneSignalAppId);
+  if (__DEV__) lib.OneSignal.Debug.setLogLevel(lib.LogLevel.Warn);
+  lib.OneSignal.initialize(env.oneSignalAppId);
 }
 
 /**
@@ -19,9 +45,11 @@ export function initPush() {
  * to the backend. Returns a function that stops listening. Call after sign-in, because the backend
  * ties the subscription to the sign-in and drops it when that ends.
  */
-export function startPushSync(): () => void {
+export function startPushSync(onReceived: () => void = () => {}): () => void {
   if (!env.oneSignalAppId) return () => {};
   initPush();
+  const OneSignal = loadSdk()?.OneSignal;
+  if (!OneSignal) return () => {};
 
   const send = (id: string | null | undefined) => {
     if (!id) return;
@@ -33,6 +61,8 @@ export function startPushSync(): () => void {
     if (event.current.optedIn) send(event.current.id);
   };
   OneSignal.User.pushSubscription.addEventListener('change', onChange);
+  // A push that arrives with the app open also means the in-app list has changed.
+  OneSignal.Notifications.addEventListener('foregroundWillDisplay', onReceived);
 
   void (async () => {
     // Resolves false if the user declines; they can re-enable it in system settings.
@@ -40,5 +70,8 @@ export function startPushSync(): () => void {
     if (granted) send(await OneSignal.User.pushSubscription.getIdAsync());
   })().catch(() => {});
 
-  return () => OneSignal.User.pushSubscription.removeEventListener('change', onChange);
+  return () => {
+    OneSignal.User.pushSubscription.removeEventListener('change', onChange);
+    OneSignal.Notifications.removeEventListener('foregroundWillDisplay', onReceived);
+  };
 }

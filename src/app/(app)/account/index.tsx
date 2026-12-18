@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +8,7 @@ import { Button, ScreenState, Text } from '@/components';
 import { useSession } from '@/features/session/store';
 
 export default function AccountScreen() {
+  const router = useRouter();
   const signOut = useSession((s) => s.signOut);
   const [busy, setBusy] = useState(false);
   const { data, isPending, error, refetch } = useQuery({ queryKey: ['me'], queryFn: me });
@@ -33,6 +35,14 @@ export default function AccountScreen() {
         <Text variant="itemTitle">{caregiver.name}</Text>
         <Text variant="secondary">{caregiver.email}</Text>
         <Text variant="secondary">{caregiver.phone}</Text>
+      </View>
+      <View style={{ gap: 12 }}>
+        <Button label="Leave" variant="secondary" onPress={() => router.push('/account/leave')} />
+        <Button
+          label="Notice board"
+          variant="secondary"
+          onPress={() => router.push('/account/notices')}
+        />
       </View>
       <Button label="Sign out" variant="secondary" onPress={onSignOut} loading={busy} />
     </SafeAreaView>
