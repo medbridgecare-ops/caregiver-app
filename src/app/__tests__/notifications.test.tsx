@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import * as notificationsApi from '@/api/notifications';
 import NotificationsScreen from '../(app)/notifications';
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -70,4 +72,14 @@ test('mark all as read calls the API, and a failure is shown', async () => {
   await fireEvent.press(await screen.findByText('Mark all as read'));
   expect(await screen.findByText(/Could not mark as read. No connection./)).toBeTruthy();
   expect(all).toHaveBeenCalledTimes(1);
+});
+
+test('a notification about a report opens that visit, even once read', async () => {
+  given(
+    [{ ...item, read_at: item.created_at, data: { screen: 'care_report', shift_id: '12' } }],
+    0,
+  );
+  await show();
+  await fireEvent.press(await screen.findByText('Visit updated'));
+  expect(mockPush).toHaveBeenCalledWith('/report/12', { withAnchor: true });
 });

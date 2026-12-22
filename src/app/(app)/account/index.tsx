@@ -37,6 +37,11 @@ export default function AccountScreen() {
         <Text variant="secondary">{caregiver.phone}</Text>
       </View>
       <View style={{ gap: 12 }}>
+        <Button
+          label="My hours"
+          variant="secondary"
+          onPress={() => router.push('/account/hours')}
+        />
         <Button label="Leave" variant="secondary" onPress={() => router.push('/account/leave')} />
         <Button
           label="Notice board"

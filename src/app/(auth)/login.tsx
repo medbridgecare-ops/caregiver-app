@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { ApiError } from '@/api/client';
 import { formatCode, login } from '@/api/caregiver';
 import { Button, Field, Notice, Text } from '@/components';
+import { claimDrafts } from '@/features/reports/drafts';
 import { useSession } from '@/features/session/store';
 import { colors } from '@/theme';
 
@@ -30,6 +31,8 @@ export default function LoginScreen() {
     setFormError(undefined);
     try {
       const { data } = await login(accessCode, email.trim(), password);
+      // A storage fault must not block sign-in.
+      await claimDrafts(data.caregiver.id).catch(() => {});
       await signIn(data.token, accessCode);
     } catch (e) {
       if (e instanceof ApiError && e.firstError('access_code')) {

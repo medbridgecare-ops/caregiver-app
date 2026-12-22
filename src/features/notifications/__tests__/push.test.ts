@@ -93,6 +93,16 @@ test('reports a push that arrives in the foreground, until stopped', () => {
   expect(mockNotifRemove).toHaveBeenCalledWith('foregroundWillDisplay', onReceived);
 });
 
+test('a tapped push passes its data on', () => {
+  mockRequestPermission.mockResolvedValue(false);
+  const { startPushSync } = load('app-id');
+  const onOpen = jest.fn();
+  startPushSync(undefined, onOpen);
+  const click = mockNotifAdd.mock.calls.find(([name]) => name === 'click')?.[1];
+  click({ notification: { additionalData: { screen: 'leave' } } });
+  expect(onOpen).toHaveBeenCalledWith({ screen: 'leave' });
+});
+
 test('does not crash or load the package when the native module is missing', () => {
   const mockPackage = jest.fn();
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});

@@ -45,7 +45,10 @@ export function initPush() {
  * to the backend. Returns a function that stops listening. Call after sign-in, because the backend
  * ties the subscription to the sign-in and drops it when that ends.
  */
-export function startPushSync(onReceived: () => void = () => {}): () => void {
+export function startPushSync(
+  onReceived: () => void = () => {},
+  onOpen: (data: unknown) => void = () => {},
+): () => void {
   if (!env.oneSignalAppId) return () => {};
   initPush();
   const OneSignal = loadSdk()?.OneSignal;
@@ -60,7 +63,11 @@ export function startPushSync(onReceived: () => void = () => {}): () => void {
   const onChange = (event: { current: { id?: string | null; optedIn?: boolean } }) => {
     if (event.current.optedIn) send(event.current.id);
   };
+  // The SDK holds a tap that launched the app until this listener is added.
+  const onClick = (event: { notification: { additionalData?: unknown } }) =>
+    onOpen(event.notification.additionalData);
   OneSignal.User.pushSubscription.addEventListener('change', onChange);
+  OneSignal.Notifications.addEventListener('click', onClick);
   // A push that arrives with the app open also means the in-app list has changed.
   OneSignal.Notifications.addEventListener('foregroundWillDisplay', onReceived);
 
@@ -72,6 +79,7 @@ export function startPushSync(onReceived: () => void = () => {}): () => void {
 
   return () => {
     OneSignal.User.pushSubscription.removeEventListener('change', onChange);
+    OneSignal.Notifications.removeEventListener('click', onClick);
     OneSignal.Notifications.removeEventListener('foregroundWillDisplay', onReceived);
   };
 }
