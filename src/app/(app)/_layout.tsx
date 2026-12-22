@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { useEffect } from 'react';
 import { useWindowDimensions, type Animated } from 'react-native';
+import { useOpenNotification } from '@/features/notifications/open';
 import { startPushSync } from '@/features/notifications/push';
 import {
   useRefreshNotifications,
@@ -16,7 +17,11 @@ export default function AppLayout() {
 
   // Signed-in area only: the backend ties the push subscription to this sign-in.
   const refreshNotifications = useRefreshNotifications();
-  useEffect(() => startPushSync(refreshNotifications), [refreshNotifications]);
+  const openNotification = useOpenNotification();
+  useEffect(
+    () => startPushSync(refreshNotifications, openNotification),
+    [refreshNotifications, openNotification],
+  );
   useRefreshOnForeground(refreshNotifications);
   const unread = useUnreadCount().data ?? 0;
 

@@ -8,8 +8,8 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { OfflineBanner } from '@/components';
 import { useSession } from '@/features/session/store';
-import { colors } from '@/theme';
-import { useReducedMotion } from '@/theme/motion';
+import { colors, fonts } from '@/theme';
+import { useReducedMotion, useStackAnimation } from '@/theme/motion';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -29,6 +29,7 @@ export default function RootLayout() {
   const segments = useSegments();
   const router = useRouter();
   const reducedMotion = useReducedMotion();
+  const stackAnimation = useStackAnimation();
 
   useEffect(() => {
     void bootstrap();
@@ -76,7 +77,22 @@ export default function RootLayout() {
               animation: reducedMotion ? 'none' : 'fade',
               contentStyle: { backgroundColor: colors.paper },
             }}
-          />
+          >
+            {/* Above the tabs, so writing has the whole screen. */}
+            <Stack.Screen
+              name="report/[shiftId]"
+              options={{
+                headerShown: true,
+                title: 'Care report',
+                headerBackTitle: 'Back',
+                animation: stackAnimation,
+                headerStyle: { backgroundColor: colors.paper },
+                headerShadowVisible: false,
+                headerTintColor: colors.primary,
+                headerTitleStyle: { fontFamily: fonts.semibold, color: colors.ink },
+              }}
+            />
+          </Stack>
         </View>
       </QueryClientProvider>
     </SafeAreaProvider>
