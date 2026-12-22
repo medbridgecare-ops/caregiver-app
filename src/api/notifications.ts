@@ -5,7 +5,7 @@ export type CaregiverNotification = {
   id: string;
   title: string;
   body: string;
-  /** Values for opening the related item. No item routes exist yet. */
+  /** Values for opening the related item. See `features/notifications/open`. */
   data: Record<string, string>;
   read_at: string | null;
   created_at: string;

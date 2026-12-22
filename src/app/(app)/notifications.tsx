@@ -13,19 +13,24 @@ import {
   useRefreshNotifications,
   useUnreadCount,
 } from '@/features/notifications/queries';
+import { targetFor, useOpenNotification } from '@/features/notifications/open';
 import { formatDate, formatTime } from '@/lib/time';
 import { colors, radius, size, space } from '@/theme';
 
-function Row({ item, onRead }: { item: CaregiverNotification; onRead: () => void }) {
+function Row({ item, onPress }: { item: CaregiverNotification; onPress: () => void }) {
   const unread = item.read_at === null;
+  const opens = targetFor(item.data) !== null;
+  const pressable = unread || opens;
   const when = `${formatDate(item.created_at)}, ${formatTime(item.created_at)}`;
   return (
     <Pressable
-      accessibilityRole={unread ? 'button' : undefined}
+      accessibilityRole={pressable ? 'button' : undefined}
       accessibilityLabel={`${unread ? 'New. ' : ''}${item.title}. ${item.body}. ${when}`}
-      accessibilityHint={unread ? 'Marks this notification as read' : undefined}
-      disabled={!unread}
-      onPress={onRead}
+      accessibilityHint={
+        opens ? 'Opens it' : unread ? 'Marks this notification as read' : undefined
+      }
+      disabled={!pressable}
+      onPress={onPress}
       style={({ pressed }) => ({
         minHeight: size.minTouchTarget + 24,
         backgroundColor: pressed ? colors.sunken : unread ? colors.surface : colors.paper,
@@ -47,6 +52,7 @@ function Row({ item, onRead }: { item: CaregiverNotification; onRead: () => void
 
 export default function NotificationsScreen() {
   const refresh = useRefreshNotifications();
+  const open = useOpenNotification();
   const unread = useUnreadCount().data ?? 0;
   const query = useInfiniteQuery({
     queryKey: [...notificationsKey, 'list'],
@@ -102,9 +108,10 @@ export default function NotificationsScreen() {
           renderItem={({ item }) => (
             <Row
               item={item}
-              onRead={() => {
+              onPress={() => {
                 readAll.reset();
-                readOne.mutate(item.id);
+                if (item.read_at === null) readOne.mutate(item.id);
+                open(item.data);
               }}
             />
           )}
